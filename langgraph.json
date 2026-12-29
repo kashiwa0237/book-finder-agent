@@ -1,0 +1,8 @@
+{
+  "graphs": {
+    "book_finder_agent": "./src/book_agent/graph.py:book_finder_graph"
+  },
+  "env": "./.env",
+  "python_version": "3.12",
+  "dependencies": ["."]
+}
