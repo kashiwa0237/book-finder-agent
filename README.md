@@ -11,9 +11,15 @@
 ![Feishu](https://img.shields.io/badge/Feishu-WebSocket%20Bot-00D6B9?style=flat-square)
 ![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)
 
-[产品简介](#-产品简介) · [核心功能全景](#-核心功能全景) · [多智能体架构](#-多智能体架构) · [统计与工程亮点](#-应用统计与工程亮点) · [快速开始](#-快速开始) · [云端部署](#-云端-724-小时部署ubuntu--systemd)
+[产品简介](#-产品简介) · [核心功能全景](#-核心功能全景) · [统计与工程亮点](#-应用统计与工程亮点) · [目录结构](#-目录结构) · [快速开始](#-快速开始) · [云端部署](#-云端-724-小时部署ubuntu--systemd)
 
 </div>
+
+---
+
+<p align="center">
+  <img src="./docs/architecture_flowchart.svg" alt="寻书多智能体协作工作流程图" width="100%" />
+</p>
 
 ---
 
@@ -47,33 +53,6 @@
 ### 4. 📊 AgentOps 运行日志与 Token 成本监控
 - 每一次查询的意图类型、目标对象、所在城市、端到端耗时、LLM 调用次数及精确输入/输出 Token 费用均自动落盘至 `logs/agent_runs.jsonl`。
 - 手机飞书随时发送 `/日志`，即刻查看累计查询统计、平均响应耗时与估算花费。
-
----
-
-## 🏗️ 多智能体架构
-
-系统采用 **入口双意图条件分流 + 四路并发 Fan-out / Fan-in + 异常半径条件回环** 的状态图架构：
-
-```mermaid
-flowchart TD
-    Start(["📱 手机飞书消息"]) --> Entry{"0-Token 快捷指令?"}
-    Entry -->|"位置 / 收藏 / 书单 / 日志"| FastPath["⚡ 本地持久化响应 (0 Token)"]
-    Entry -->|"书名或作家名"| Resolver["🧭 Resolver 入口路由与意图识别"]
-
-    Resolver -->|"intent = author"| AuthorNode["✍️ 作家全称消歧与高分代表作推荐"]
-    AuthorNode --> AuthorCard(["🟢 推送青绿色作家推荐卡"])
-
-    Resolver -->|"intent = book"| Dispatch["🔀 Book Dispatch 四路并发分发"]
-    Dispatch --> Lib["🏛️ 馆藏专员 (OPAC 实时在架)"]
-    Dispatch --> Offline["🏪 实体书店专员 (高德 POI + 四维通勤)"]
-    Dispatch --> Review["⭐ 口碑鉴书官 (多平台评分 + 贝叶斯平滑)"]
-    Dispatch --> Online["📦 线上比价专员 (正版离群清洗 + 物流时效)"]
-
-    Lib & Offline & Review & Online --> Auditor["⚖️ 质检与 MAUT 多属性效用精算官"]
-    Auditor -->|"6km 内无书店 → 扩至 15km"| Offline
-    Auditor -->|"质检通过"| Advisor["🎯 首席决策顾问 (极简行动拍板)"]
-    Advisor --> BookCard(["🔵 推送蓝色全渠道购借看板"])
-```
 
 ---
 
